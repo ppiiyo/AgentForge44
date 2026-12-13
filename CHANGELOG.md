@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [0.8.0] - Unreleased (Revival / Stabilization)
+
+### Added
+- **Product ops docs for commercial revival**: `docs/REVIVAL_PLAN.md`, `docs/POSITIONING.md`, `docs/PILOT_OFFER.md`, `docs/TEMPLATES_PHASE1.md`, `docs/DEPENDENCY_UPGRADE_PLAN.md`, `docs/AI_LOUNGE_POST.md`.
+- **Repo labels** for phase tracking (`phase-0` … `phase-3`, `priority-critical`, `gtm`).
+
+### Changed
+- Versioning policy: treat current workstream as **0.8.x stabilization**; reserve **1.0.0** for pilot-ready release (templates + live demo + onboarding path).
+
+### Fixed / Notes
+- Public marketing URLs referenced historically (`kostromai44.app`, docs subdomain) need verification or replacement before pilot outreach (tracked in Phase 0).
+- Dependabot mega-update PR #29 must be applied in **staged batches** only — see `docs/DEPENDENCY_UPGRADE_PLAN.md`.
+
+---
+
 ## [0.7.0] - 2026-07-15
 ### Added
 - **OpenFeature Feature Flags Service**: Integrated `@openfeature/server-sdk` in `src/services/featureFlags.ts` with local in-memory defaults and dynamic UNIX environment override mappings.
