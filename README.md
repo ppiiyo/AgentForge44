@@ -11,7 +11,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue.svg)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-19-149eca.svg)](https://react.dev/)
 
-[Quick Start](#-quick-start-5-minutes) · [Pilot](#-pilot-program) · [Docs](./docs/REVIVAL_PLAN.md) · [RU](./README.ru.md) · [ZH](./README.zh.md)
+[Quick Start](#-quick-start-5-minutes) · [Pilot](#-pilot-program) · [Demo deploy](./docs/DEMO_DEPLOY.md) · [RU](./README.ru.md) · [ZH](./README.zh.md)
 
 </div>
 
@@ -48,7 +48,7 @@ npm install
 
 # 3. Initialize database (SQLite by default — Postgres optional)
 npm run db:migrate   # or: npm run db:push
-npm run db:seed
+npm run db:seed       # 6 pilot templates (chatbot, support, research, code-review, rag, hitl)
 
 # 4. Start the dev server
 npm run dev
@@ -60,10 +60,12 @@ Open **http://localhost:5173** (or the port printed in the terminal). The first 
 
 ```bash
 cp .env.example .env
-# fill JWT_SECRET + ENCRYPTION_MASTER_KEY
+# fill JWT_SECRET + ENCRYPTION_MASTER_KEY + POSTGRES_PASSWORD
 docker compose up --build -d
 # app typically on http://localhost:3000 — check compose mapping
 ```
+
+Public VPS demo: **[`docs/DEMO_DEPLOY.md`](./docs/DEMO_DEPLOY.md)**.
 
 ### Common commands
 
@@ -77,7 +79,7 @@ docker compose up --build -d
 | `npm run lint` | ESLint + `tsc --noEmit` |
 | `npm run db:studio` | Drizzle Studio |
 
-Production deploy: [`docs/deployment.md`](./docs/deployment.md) (Docker, Kubernetes / Argo Rollouts, Terraform, observability).
+Production deploy: [`docs/deployment.md`](./docs/deployment.md).
 
 ---
 
@@ -85,13 +87,29 @@ Production deploy: [`docs/deployment.md`](./docs/deployment.md) (Docker, Kuberne
 
 We are running **30-day pilots** with AI agencies and internal AI teams.
 
-- Scope, success criteria, and commercial options: **[`docs/PILOT_OFFER.md`](./docs/PILOT_OFFER.md)**
+- Scope & commercial options: **[`docs/PILOT_OFFER.md`](./docs/PILOT_OFFER.md)**
 - Positioning / ICP: **[`docs/POSITIONING.md`](./docs/POSITIONING.md)**
-- 12-week product plan: **[`docs/REVIVAL_PLAN.md`](./docs/REVIVAL_PLAN.md)**
+- 12-week plan: **[`docs/REVIVAL_PLAN.md`](./docs/REVIVAL_PLAN.md)**
+- Pre-deploy status: **[`docs/PRE_DEPLOY_COMPLETE.md`](./docs/PRE_DEPLOY_COMPLETE.md)**
 
-**Contact for pilot:** see email in [LICENSE](./LICENSE) (`prodazzha44@gmail.com`).
+**Contact:** email in [LICENSE](./LICENSE) (`prodazzha44@gmail.com`).
 
-> **Demo status:** A public hosted demo is being restored as part of Phase 0. Until then, use local Quick Start above. Do not rely on legacy `kostromai44.app` links.
+> **Demo status:** Public hosted demo is restored by following [`docs/DEMO_DEPLOY.md`](./docs/DEMO_DEPLOY.md). Until a URL is live, use local Quick Start. Do not rely on legacy `kostromai44.app` links.
+
+---
+
+## Pilot templates (`npm run db:seed`)
+
+| Template | Focus |
+|----------|--------|
+| Simple Chatbot | Baseline path |
+| Support Agent | Intent + reply draft |
+| Research Agent | Plan + brief |
+| Code Review Agent | Diff + reviewer gate |
+| RAG Q&A | Retrieve + grounded answer |
+| HITL Approval | Pause for human confirmation |
+
+Node type catalog: [`docs/NODE_TYPES.md`](./docs/NODE_TYPES.md).
 
 ---
 
@@ -99,15 +117,17 @@ We are running **30-day pilots** with AI agencies and internal AI teams.
 
 | Doc | Contents |
 |-----|----------|
+| [`docs/PRE_DEPLOY_COMPLETE.md`](./docs/PRE_DEPLOY_COMPLETE.md) | What’s done before deploy |
+| [`docs/DEMO_DEPLOY.md`](./docs/DEMO_DEPLOY.md) | VPS demo runbook |
 | [`docs/REVIVAL_PLAN.md`](./docs/REVIVAL_PLAN.md) | 12-week revival plan |
-| [`docs/PHASE0_STATUS.md`](./docs/PHASE0_STATUS.md) | Current Phase 0 status |
 | [`docs/PILOT_OFFER.md`](./docs/PILOT_OFFER.md) | Pilot commercial template |
 | [`docs/POSITIONING.md`](./docs/POSITIONING.md) | Messaging + ICP |
-| [`docs/TEMPLATES_PHASE1.md`](./docs/TEMPLATES_PHASE1.md) | Starter agent templates |
-| [`docs/DEPENDENCY_UPGRADE_PLAN.md`](./docs/DEPENDENCY_UPGRADE_PLAN.md) | Staged Dependabot upgrades |
+| [`docs/TEMPLATES_PHASE1.md`](./docs/TEMPLATES_PHASE1.md) | Template specs |
+| [`docs/NODE_TYPES.md`](./docs/NODE_TYPES.md) | Executor node types |
+| [`docs/DEPENDENCY_UPGRADE_PLAN.md`](./docs/DEPENDENCY_UPGRADE_PLAN.md) | Staged Dependabot |
 | [`docs/AI_LOUNGE_POST.md`](./docs/AI_LOUNGE_POST.md) | GTM post draft |
+| [`docs/WEEK1_OWNER_CHECKLIST.md`](./docs/WEEK1_OWNER_CHECKLIST.md) | Local smoke checklist |
 | [`docs/deployment.md`](./docs/deployment.md) | Production deployment |
-| [`docs/security.md`](./docs/security.md) | Security notes |
 
 ---
 
