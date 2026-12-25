@@ -1,59 +1,54 @@
-# Phase 0 — Execution Status (2026-12-13)
+# Phase 0 — Execution Status (updated 2026-12-26)
 
-## Done in-repo (this session)
+## Done in-repo
 
 ### Labels
-- `phase-0`, `phase-1`, `phase-2`, `phase-3`
-- `priority-critical`, `gtm`
+`phase-0` … `phase-3`, `priority-critical`, `gtm`
 
-### Documents committed to `main`
+### Docs on `main`
 | File | Purpose |
 |------|---------|
-| `docs/REVIVAL_PLAN.md` | Full 12-week plan |
+| `docs/REVIVAL_PLAN.md` | 12-week plan |
 | `docs/POSITIONING.md` | ICP + messaging |
-| `docs/PILOT_OFFER.md` | 30-day pilot commercial template |
-| `docs/TEMPLATES_PHASE1.md` | 5 template specs + acceptance |
-| `docs/DEPENDENCY_UPGRADE_PLAN.md` | Staged approach for PR #29 |
-| `docs/AI_LOUNGE_POST.md` | Post + mastermind + outreach draft |
-| `docs/PHASE0_STATUS.md` | This status file |
-| `CHANGELOG.md` | Added `[0.8.0] Unreleased` revival section |
+| `docs/PILOT_OFFER.md` | 30-day pilot offer |
+| `docs/TEMPLATES_PHASE1.md` | Template acceptance specs |
+| `docs/DEPENDENCY_UPGRADE_PLAN.md` | Staged Dependabot plan |
+| `docs/AI_LOUNGE_POST.md` | GTM post draft |
+| `docs/LANDING_COPY.md` | Landing copy |
+| `docs/WEEK1_OWNER_CHECKLIST.md` | Owner local checklist |
+| `docs/PHASE0_STATUS.md` | This file |
+| `CHANGELOG.md` | `[0.8.0] Unreleased` section |
 
-### Findings
-- Historical demo host `kostromai44.app` does **not** resolve as a live product site in public search (likely down or never production-DNS). **Must replace or redeploy before outreach.**
-- `package.json` still reports `1.0.0` while CHANGELOG policy is now **0.8.x until pilot-ready**. Owner should set `"version": "0.8.0"` in the same PR as first stabilization tag.
-- Dependabot PR #29 remains high-risk; follow staged batches only.
+### Product / hygiene commits
+- **README.md** — pilot CTA, honest demo status, docs map
+- **README.ru.md** / **README.zh.md** — dead demo links removed; false MIT/open-source claims corrected → Proprietary
+- **`.env.example`** — clearer required secrets + comments
+- **`scripts/seed-db.ts`** — added **Support Agent** + **Research Agent** templates; idempotent insert by id (no longer skips all if DB non-empty)
 
-## Remaining Phase 0 (owner machine / infra)
+### Findings still true
+- Public host `kostromai44.app` is not a reliable product demo — local Quick Start only until you deploy one.
+- `package.json` version field may still say `1.0.0`; policy is **0.8.x** until pilot-ready tag (change after your smoke passes).
+- Dependabot PR #29 must stay **batched** (`docs/DEPENDENCY_UPGRADE_PLAN.md`).
 
-These cannot be completed solely from GitHub file writes:
+## Blocked without your machine / cloud
 
-1. **Local smoke**
-   - Fresh clone → `cp .env.example .env` → generate secrets → `docker compose up --build`
-   - `npm install && npm run db:push && npm run db:seed && npm run dev`
-   - Login → create graph → execute → call API
+| Item | Why |
+|------|-----|
+| `npm install` / `docker compose` smoke | Needs your runtime |
+| Merge Dependabot batches | Needs CI green on your branches |
+| Live public demo URL | Needs hosting account + deploy |
+| `git tag v0.8.0` | After smoke |
+| Close issue `#13` via UI | GitHub issue write may require form confirm |
 
-2. **Dependencies**
-   - Open PR #29; apply Batch A only first; CI + smoke; repeat batches
+## Recommended next 48 hours (owner)
 
-3. **Demo**
-   - Deploy public read-only demo (Vercel/Fly/VPS) OR remove broken links from all README locales
-   - Put working URL in README Quick Start + CTA
+1. Follow `docs/WEEK1_OWNER_CHECKLIST.md` smoke path.
+2. `npm run db:seed` on existing DB to pick up new templates (script now inserts missing ids).
+3. Deploy any cheap demo **or** keep READMEs as-is (already honest).
+4. Set `package.json` version to `0.8.0` and tag when green.
+5. Post `docs/AI_LOUNGE_POST.md` when demo or local recording exists.
 
-4. **Issues hygiene**
-   - Close junk `#13` if still open
-   - Create tracking issues for each P0 checkbox (GitHub UI may require form confirm for issue API)
+## Phase 1 code progress
 
-5. **Version tag**
-   - After smoke green: set package version `0.8.0`, tag `v0.8.0`, short release note pointing at revival docs
-
-## Phase 1 kickoff (immediately after Phase 0 exit)
-
-1. Implement templates per `docs/TEMPLATES_PHASE1.md` (Support + Research first)
-2. Tighten first-run onboarding to ≤10 minutes
-3. Publish pilot offer (price TBD) and start AI Lounge post from `docs/AI_LOUNGE_POST.md`
-
-## Decision log
-
-- **Primary product for next 8–12 weeks:** AgentForge44
-- **EIDOS:** maintenance / opportunistic pilots only
-- **License:** remain proprietary; pilots under `docs/PILOT_OFFER.md`
+- Seed marketplace: 3 templates (chatbot + support + research).
+- Remaining templates from `TEMPLATES_PHASE1.md`: Code Review, Hybrid RAG, HITL — implement after smoke confirms node type catalog in executor matches seed node `type` strings.
