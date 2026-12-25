@@ -3,8 +3,7 @@ import { eq } from 'drizzle-orm';
 
 /**
  * Pilot-ready marketplace templates (Phase 1).
- * Keep node types aligned with what the canvas/executor already supports
- * (input, prompt, gemini, output, and common variants).
+ * Node `type` values must match StrategyFactory keys (see docs/NODE_TYPES.md).
  */
 const SEED_TEMPLATES = [
   {
@@ -28,7 +27,6 @@ const SEED_TEMPLATES = [
           title: 'User Prompt Input',
           x: 100,
           y: 200,
-          description: 'Conversation entry.',
           fields: {
             variables: [
               {
@@ -45,7 +43,6 @@ const SEED_TEMPLATES = [
           title: 'Prompt Constructor',
           x: 350,
           y: 205,
-          description: 'Builds system + user prompt.',
           fields: {
             template:
               'You are a friendly astronomer. Respond to this query in a humorous & smart way:\n\n"{message}"',
@@ -57,7 +54,6 @@ const SEED_TEMPLATES = [
           title: 'LLM Chat Engine',
           x: 600,
           y: 200,
-          description: 'LLM completion.',
           fields: {
             model: 'gemini-2.0-flash',
             temperature: 0.7,
@@ -72,7 +68,6 @@ const SEED_TEMPLATES = [
           title: 'Chat Output Panel',
           x: 850,
           y: 210,
-          description: 'Response log.',
           fields: { format: 'markdown', value: '' },
         },
       ],
@@ -87,7 +82,7 @@ const SEED_TEMPLATES = [
     id: 'support-agent',
     name: 'Support Agent',
     description:
-      'Pilot template: classify intent → draft support reply with optional escalation note. Ideal for agency demos.',
+      'Pilot template: classify intent → draft support reply. Ideal for agency demos.',
     type: 'agent',
     author: 'agentforge44_core',
     downloads: 0,
@@ -104,7 +99,6 @@ const SEED_TEMPLATES = [
           title: 'Customer Message',
           x: 80,
           y: 180,
-          description: 'Inbound ticket or chat text.',
           fields: {
             variables: [
               {
@@ -128,7 +122,6 @@ const SEED_TEMPLATES = [
           title: 'Intent Classifier',
           x: 320,
           y: 120,
-          description: 'Map ticket to intent + priority.',
           fields: {
             template:
               'Classify this support ticket.\nReturn JSON with keys: intent (billing|shipping|product|other), priority (low|medium|high), summary (one sentence).\n\nTicket:\n{ticket}',
@@ -166,7 +159,8 @@ const SEED_TEMPLATES = [
           fields: {
             model: 'gemini-2.0-flash',
             temperature: 0.4,
-            systemInstruction: 'Be brief, professional, no invented refunds beyond policy.',
+            systemInstruction:
+              'Be brief, professional, no invented refunds beyond policy.',
           },
         },
         {
@@ -192,7 +186,7 @@ const SEED_TEMPLATES = [
     id: 'research-agent',
     name: 'Research Agent',
     description:
-      'Pilot template: structure a research brief from a user question into outline + final Markdown report skeleton.',
+      'Pilot template: research plan + Markdown brief from a user question.',
     type: 'agent',
     author: 'agentforge44_core',
     downloads: 0,
@@ -251,7 +245,7 @@ const SEED_TEMPLATES = [
           y: 360,
           fields: {
             template:
-              'Using this plan context, write a short Markdown research brief answering:\n{question}\n\nSections: Summary, Key trade-offs, When to choose self-host, When to choose SaaS, Open questions.\nDo not invent citations; mark claims as hypotheses if unsure.',
+              'Write a short Markdown research brief answering:\n{question}\n\nSections: Summary, Key trade-offs, When to choose self-host, When to choose SaaS, Open questions.\nDo not invent citations; mark claims as hypotheses if unsure.',
           },
         },
         {
@@ -282,6 +276,254 @@ const SEED_TEMPLATES = [
         { id: 'res-c4', sourceId: 'res-synth', targetId: 'res-synth-llm' },
         { id: 'res-c5', sourceId: 'res-plan-llm', targetId: 'res-output' },
         { id: 'res-c6', sourceId: 'res-synth-llm', targetId: 'res-output' },
+      ],
+    }),
+  },
+  {
+    id: 'code-review-agent',
+    name: 'Code Review Agent',
+    description:
+      'Pilot template: draft review of a diff, then reviewer node scores against criteria.',
+    type: 'agent',
+    author: 'agentforge44_core',
+    downloads: 0,
+    rating: 5.0,
+    reviews: '[]',
+    createdAt: new Date().toISOString(),
+    data: JSON.stringify({
+      name: 'Code Review Agent',
+      tags: ['code-review', 'pilot', 'engineering'],
+      nodes: [
+        {
+          id: 'cr-input',
+          type: 'input',
+          title: 'Diff Input',
+          x: 80,
+          y: 200,
+          fields: {
+            variables: [
+              {
+                key: 'diff',
+                value:
+                  '--- a/src/auth.ts\n+++ b/src/auth.ts\n@@ -10,6 +10,9 @@\n export function login(user, pass) {\n+  // TODO: remove debug log\n+  console.log(pass);\n   return db.users.find({ user, pass });\n }',
+                label: 'Unified diff',
+              },
+            ],
+          },
+        },
+        {
+          id: 'cr-prompt',
+          type: 'prompt',
+          title: 'Review Prompt',
+          x: 300,
+          y: 200,
+          fields: {
+            template:
+              'You are a senior engineer. Review this diff. List: (1) security issues (2) correctness (3) style. Be specific.\n\n{diff}',
+          },
+        },
+        {
+          id: 'cr-llm',
+          type: 'gemini',
+          title: 'Review LLM',
+          x: 520,
+          y: 200,
+          fields: {
+            model: 'gemini-2.0-flash',
+            temperature: 0.2,
+            systemInstruction: 'Prioritize security. Never invent files not in the diff.',
+          },
+        },
+        {
+          id: 'cr-reviewer',
+          type: 'reviewer',
+          title: 'Quality Gate',
+          x: 740,
+          y: 200,
+          fields: {
+            criteria:
+              'Must mention credential/password logging if present; must be actionable; no fake line numbers.',
+            threshold: 70,
+            maxIterations: 1,
+          },
+        },
+        {
+          id: 'cr-output',
+          type: 'output',
+          title: 'Review Output',
+          x: 960,
+          y: 200,
+          fields: { format: 'markdown', value: '' },
+        },
+      ],
+      connections: [
+        { id: 'cr-c1', sourceId: 'cr-input', targetId: 'cr-prompt' },
+        { id: 'cr-c2', sourceId: 'cr-prompt', targetId: 'cr-llm' },
+        { id: 'cr-c3', sourceId: 'cr-llm', targetId: 'cr-reviewer' },
+        { id: 'cr-c4', sourceId: 'cr-reviewer', targetId: 'cr-output' },
+      ],
+    }),
+  },
+  {
+    id: 'rag-qa',
+    name: 'RAG Q&A',
+    description:
+      'Pilot template: retrieve knowledge chunks then answer with grounding. Uses DEMO_MODE fallback if KB empty.',
+    type: 'agent',
+    author: 'agentforge44_core',
+    downloads: 0,
+    rating: 5.0,
+    reviews: '[]',
+    createdAt: new Date().toISOString(),
+    data: JSON.stringify({
+      name: 'RAG Q&A',
+      tags: ['rag', 'pilot', 'knowledge'],
+      nodes: [
+        {
+          id: 'rag-input',
+          type: 'input',
+          title: 'User Question',
+          x: 80,
+          y: 200,
+          fields: {
+            variables: [
+              {
+                key: 'topic',
+                value: 'How does AgentForge44 isolate untrusted tool code?',
+                label: 'Question',
+              },
+            ],
+          },
+        },
+        {
+          id: 'rag-retrieve',
+          type: 'rag',
+          title: 'Vector Retrieve',
+          x: 300,
+          y: 200,
+          fields: {
+            searchQuery: '{topic}',
+            limit: 3,
+          },
+        },
+        {
+          id: 'rag-prompt',
+          type: 'prompt',
+          title: 'Grounded Answer Prompt',
+          x: 520,
+          y: 200,
+          fields: {
+            template:
+              'Answer the question using ONLY the retrieved context below. If context is insufficient, say what is missing.\n\nQuestion: {topic}\n\nContext from retrieval will arrive from the previous node.',
+          },
+        },
+        {
+          id: 'rag-llm',
+          type: 'gemini',
+          title: 'Answer LLM',
+          x: 740,
+          y: 200,
+          fields: {
+            model: 'gemini-2.0-flash',
+            temperature: 0.2,
+            systemInstruction: 'Do not invent policies. Prefer “I do not know” over fiction.',
+          },
+        },
+        {
+          id: 'rag-output',
+          type: 'output',
+          title: 'Answer',
+          x: 960,
+          y: 200,
+          fields: { format: 'markdown', value: '' },
+        },
+      ],
+      connections: [
+        { id: 'rag-c1', sourceId: 'rag-input', targetId: 'rag-retrieve' },
+        { id: 'rag-c2', sourceId: 'rag-retrieve', targetId: 'rag-prompt' },
+        { id: 'rag-c3', sourceId: 'rag-prompt', targetId: 'rag-llm' },
+        { id: 'rag-c4', sourceId: 'rag-llm', targetId: 'rag-output' },
+      ],
+    }),
+  },
+  {
+    id: 'hitl-approval',
+    name: 'HITL Approval',
+    description:
+      'Pilot template: draft action then pause on human_confirmation until operator resumes.',
+    type: 'agent',
+    author: 'agentforge44_core',
+    downloads: 0,
+    rating: 5.0,
+    reviews: '[]',
+    createdAt: new Date().toISOString(),
+    data: JSON.stringify({
+      name: 'HITL Approval',
+      tags: ['hitl', 'pilot', 'approval'],
+      nodes: [
+        {
+          id: 'hitl-input',
+          type: 'input',
+          title: 'Action Request',
+          x: 80,
+          y: 200,
+          fields: {
+            variables: [
+              {
+                key: 'request',
+                value: 'Refund $120 to order #48219 and email the customer.',
+                label: 'Requested action',
+              },
+            ],
+          },
+        },
+        {
+          id: 'hitl-prompt',
+          type: 'prompt',
+          title: 'Draft Plan',
+          x: 300,
+          y: 200,
+          fields: {
+            template:
+              'Draft a short execution plan for this request. List side effects and rollback.\n\nRequest:\n{request}',
+          },
+        },
+        {
+          id: 'hitl-llm',
+          type: 'gemini',
+          title: 'Planner LLM',
+          x: 520,
+          y: 200,
+          fields: {
+            model: 'gemini-2.0-flash',
+            temperature: 0.3,
+            systemInstruction: 'Be conservative. Flag irreversible steps.',
+          },
+        },
+        {
+          id: 'hitl-confirm',
+          type: 'human_confirmation',
+          title: 'Operator Approval',
+          x: 740,
+          y: 200,
+          fields: {
+            message: 'Approve plan before any external side effect?',
+          },
+        },
+        {
+          id: 'hitl-output',
+          type: 'output',
+          title: 'Approved Package',
+          x: 960,
+          y: 200,
+          fields: { format: 'markdown', value: '' },
+        },
+      ],
+      connections: [
+        { id: 'hitl-c1', sourceId: 'hitl-input', targetId: 'hitl-prompt' },
+        { id: 'hitl-c2', sourceId: 'hitl-prompt', targetId: 'hitl-llm' },
+        { id: 'hitl-c3', sourceId: 'hitl-llm', targetId: 'hitl-confirm' },
+        { id: 'hitl-c4', sourceId: 'hitl-confirm', targetId: 'hitl-output' },
       ],
     }),
   },
